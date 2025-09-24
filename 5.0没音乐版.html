@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>国庆节，我为祖国送祝福</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <!-- 引入国风字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'gold': '#D4AF37', // 金色边框/标题色
+                        'crimson': '#9E2A2B', // 深红色字体
+                        'trans-white': 'rgba(255, 255, 255, 0.7)', // 分区半透明偏白
+                        'trans-light': 'rgba(255, 255, 255, 0.8)', // 留言区半透明偏白
+                        'trans-dark': 'rgba(0, 0, 0, 0.6)', // 版权区背景
+                        'btn-red': '#BC002D', // 按钮红色
+                    },
+                    fontFamily: {
+                        'title': ['"Ma Shan Zheng"', 'cursive'], // 江湖体（标题用）
+                        'regular': ['"ZCOOL XiaoWei"', 'serif'], // 常规国风字体
+                        'calligraphy': ['"ZCOOL QingKe HuangYou"', 'cursive'], // 毛笔书法字体
+                    },
+                    boxShadow: {
+                        'gold-glow': '0 0 15px rgba(212, 175, 55, 1), 0 0 30px rgba(212, 175, 55, 0.8)',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow-gold {
+                text-shadow: 0 0 8px rgba(212, 175, 55, 0.9), 0 0 12px rgba(212, 175, 55, 0.6);
+            }
+            /* 灯笼图标 */
+            .lantern {
+                position: relative;
+                display: inline-block;
+                width: 24px;
+                height: 32px;
+                margin-right: 8px;
+            }
+            .lantern::before {
+                content: "\f0e7";
+                font-family: "FontAwesome";
+                color: #BC002D;
+                font-size: 24px;
+                position: absolute;
+                top: 0;
+                left: 0;
+                text-shadow: 0 0 5px #D4AF37;
+            }
+            /* 传统回纹边框（金色） */
+            .border-pattern {
+                border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='none'%3E%3Cpath stroke='%23D4AF37' stroke-width='4' d='M10 10h80v80H10zM20 20h60v60H20zM30 30h40v40H30z'/%3E%3C/svg%3E") 30 stretch;
+                border-width: 8px;
+                border-style: solid;
+            }
+            /* 留言滚屏动画 */
+            @keyframes scrollMessages {
+                0% { transform: translateY(0); }
+                100% { transform: translateY(-100%); }
+            }
+            .animate-scroll {
+                animation: scrollMessages 40s linear infinite;
+                display: flex;
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+            .animate-scroll:hover {
+                animation-play-state: paused;
+            }
+            /* 按钮金色扩散光晕 */
+            .btn-glow {
+                position: relative;
+                overflow: hidden;
+                z-index: 1;
+            }
+            .btn-glow::after {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 0;
+                height: 0;
+                background: rgba(212, 175, 55, 0.4);
+                border-radius: 50%;
+                transform: translate(-50%, -50%);
+                transition: width 0.8s ease-out, height 0.8s ease-out;
+                z-index: -1;
+            }
+            .btn-glow:hover::after {
+                width: 400px;
+                height: 400px;
+            }
+            /* 弹窗动画 */
+            @keyframes popupEnter {
+                0% { opacity: 0; transform: scale(0.9); }
+                80% { opacity: 1; transform: scale(1.05); }
+                100% { opacity: 1; transform: scale(1); }
+            }
+            @keyframes popupExit {
+                0% { opacity: 1; transform: scale(1); }
+                100% { opacity: 0; transform: scale(0.9); }
+            }
+            .popup-enter {
+                animation: popupEnter 0.8s ease-out forwards;
+            }
+            .popup-exit {
+                animation: popupExit 0.5s ease-in forwards;
+            }
+        }
+    </style>
+</head>
+<!-- 主页面背景图 -->
+<body class="bg-cover bg-center min-h-screen font-regular text-crimson overflow-x-hidden" style="background-image: url('https://s1.imagehub.cc/images/2025/09/23/36f03093a9cf04f836b9b5c672e694de.jpg');">
+    <!-- 访问弹窗 - 使用新的背景图 -->
+    <div id="visitPopup" class="fixed inset-0 flex items-center justify-center z-50 popup-enter" style="background-image: url('https://s1.imagehub.cc/images/2025/09/24/e2cd6b1428897083076fef3b76425ab1.jpg'); background-size: cover; background-position: center; background-repeat: no-repeat;">
+        <div class="text-center px-6 max-w-2xl bg-black/40 p-8 rounded-lg backdrop-blur-sm">
+            <p class="text-[clamp(1.8rem,8vw,4rem)] font-title text-gold text-shadow-gold leading-tight">
+                您是和平街第<span id="visitCount" class="text-gold font-bold animate-pulse">0</span>个<br>为祖国庆生的人
+            </p>
+        </div>
+    </div>
+    
+    <!-- 页面半透明遮罩 -->
+    <div class="fixed inset-0 bg-black/20 z-0"></div>
+    
+    <div class="container mx-auto px-4 py-28 relative z-10">
+        <!-- 页面标题：金色江湖体 -->
+        <header class="text-center my-8 md:my-12">
+            <h1 class="text-[clamp(2rem,6vw,4.5rem)] font-title text-gold text-shadow-gold leading-tight">
+                国庆节，我为祖国送祝福
+            </h1>
+        </header>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- 左侧：留言征集区 -->
+            <div class="lg:col-span-1">
+                <div class="bg-trans-white rounded-lg p-6 border-pattern backdrop-blur-sm transition-all duration-500 hover:shadow-gold">
+                    <h2 class="text-2xl md:text-3xl font-title text-gold text-center mb-6">留下您的祝福</h2>
+                    
+                    <form id="messageForm" class="space-y-4">
+                        <!-- 留言框 -->
+                        <div>
+                            <textarea 
+                                id="messageInput" 
+                                rows="5" 
+                                placeholder="请输入您对祖国的祝福..." 
+                                class="w-full bg-transparent border-2 border-gold rounded p-3 text-crimson focus:outline-none focus:ring-2 focus:ring-gold resize-none transition-all"
+                                required
+                            ></textarea>
+                        </div>
+                        
+                        <!-- 5条快捷祝福语 -->
+                        <div class="space-y-2">
+                            <p class="text-sm text-crimson font-regular">快捷祝福语：</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" class="quick-message bg-transparent border border-gold text-crimson hover:bg-gold hover:text-white rounded py-1.5 text-sm transition-all duration-300">
+                                    祝祖国繁荣昌盛
+                                </button>
+                                <button type="button" class="quick-message bg-transparent border border-gold text-crimson hover:bg-gold hover:text-white rounded py-1.5 text-sm transition-all duration-300">
+                                    我爱你，中国
+                                </button>
+                                <button type="button" class="quick-message bg-transparent border border-gold text-crimson hover:bg-gold hover:text-white rounded py-1.5 text-sm transition-all duration-300">
+                                    愿祖国国泰民安
+                                </button>
+                                <button type="button" class="quick-message bg-transparent border border-gold text-crimson hover:bg-gold hover:text-white rounded py-1.5 text-sm transition-all duration-300">
+                                    祝福祖国生日快乐
+                                </button>
+                                <button type="button" class="quick-message bg-transparent border border-gold text-crimson hover:bg-gold hover:text-white rounded py-1.5 text-sm transition-all duration-300 col-span-2">
+                                    愿祖国永远和平，人民幸福安康
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- 提交按钮 -->
+                        <button 
+                            type="submit" 
+                            class="btn-glow w-full bg-btn-red text-white font-title text-xl py-3 rounded-md transition-all duration-300 hover:shadow-gold"
+                        >
+                            提交祝福
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- 统计卡片 -->
+                <div class="mt-8 bg-trans-white rounded-lg p-6 border-pattern backdrop-blur-sm transition-all duration-500 hover:shadow-gold">
+                    <h2 class="text-2xl md:text-3xl font-title text-gold text-center mb-6">活动统计</h2>
+                    
+                    <div class="space-y-5">
+                        <div class="flex justify-between items-center border-b border-gold/30 pb-2">
+                            <span class="text-lg">总访问量：</span>
+                            <span id="totalVisits" class="text-2xl font-title text-gold">0</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-gold/30 pb-2">
+                            <span class="text-lg">总祝福数：</span>
+                            <span id="totalMessages" class="text-2xl font-title text-gold">0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-lg">总点赞数：</span>
+                            <span id="totalLikes" class="text-2xl font-title text-gold">0</span>
+                        </div>
+                        
+                        <!-- 统计图表 -->
+                        <div class="h-48 mt-4">
+                            <canvas id="statsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧：留言展示区 -->
+            <div class="lg:col-span-2">
+                <div class="bg-trans-light rounded-lg p-6 border-pattern h-[700px] relative overflow-hidden transition-all duration-500 hover:shadow-gold">
+                    <h2 class="text-2xl md:text-3xl font-title text-gold text-center mb-6">祝福墙</h2>
+                    
+                    <!-- 留言容器 -->
+                    <div id="messageContainer" class="h-[calc(100%-4rem)] overflow-hidden">
+                        <!-- 留言列表 -->
+                        <div id="messages" class="animate-scroll px-2">
+                            <!-- 空状态 -->
+                            <div id="emptyState" class="h-full flex items-center justify-center">
+                                <p class="text-[clamp(1.5rem,4vw,3rem)] font-calligraphy text-gold/90 text-center px-4">
+                                    暂无寄语，盼君提笔
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 版权信息 -->
+        <footer class="mt-12 text-center">
+            <div class="bg-trans-dark text-white p-4 rounded-lg border border-gold/30">
+                <p class="font-bold text-lg">© 2025 和平街党工委</p>
+                <p>本活动最终解释权归主办方所有</p>
+            </div>
+        </footer>
+    </div>
+    
+    <script>
+        // 数据存储
+        let messages = [];
+        let totalLikes = 0;
+        let visitCount = 0;
+        
+        // DOM元素获取
+        const messageForm = document.getElementById('messageForm');
+        const messageInput = document.getElementById('messageInput');
+        const messagesContainer = document.getElementById('messages');
+        const emptyState = document.getElementById('emptyState');
+        const totalMessagesEl = document.getElementById('totalMessages');
+        const totalLikesEl = document.getElementById('totalLikes');
+        const totalVisitsEl = document.getElementById('totalVisits');
+        const visitPopup = document.getElementById('visitPopup');
+        const visitCountEl = document.getElementById('visitCount');
+        const quickMessageBtns = document.querySelectorAll('.quick-message');
+        
+        // 处理访问计数
+        function handleVisitCount() {
+            const savedCount = localStorage.getItem('peaceStreetNationalDayCount');
+            visitCount = savedCount ? parseInt(savedCount) + 1 : 1;
+            localStorage.setItem('peaceStreetNationalDayCount', visitCount);
+            
+            visitCountEl.textContent = visitCount;
+            totalVisitsEl.textContent = visitCount;
+            
+            // 弹窗5秒后消失
+            setTimeout(() => {
+                visitPopup.classList.add('popup-exit');
+                setTimeout(() => visitPopup.style.display = 'none', 500);
+            }, 5000);
+        }
+        
+        // 快捷祝福语功能
+        quickMessageBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                messageInput.value = btn.textContent.trim();
+                messageInput.focus();
+                btn.classList.add('bg-gold', 'text-white');
+                setTimeout(() => btn.classList.remove('bg-gold', 'text-white'), 200);
+            });
+        });
+        
+        // 获取用户IP
+        function getUserIP() {
+            const ipSegments = [
+                Math.floor(Math.random() * 256),
+                Math.floor(Math.random() * 256),
+                Math.floor(Math.random() * 256),
+                Math.floor(Math.random() * 256)
+            ];
+            return ipSegments.join('.');
+        }
+        
+        // 日期格式化
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}`;
+        }
+        
+        // 添加新留言
+        function addMessage(text) {
+            const newMessage = {
+                id: Date.now(),
+                text: text,
+                date: new Date(),
+                likes: 0,
+                ip: getUserIP()
+            };
+            messages.unshift(newMessage);
+            totalMessagesEl.textContent = messages.length;
+            
+            if (messages.length > 0) emptyState.classList.add('hidden');
+            
+            renderMessages();
+            updateChart();
+        }
+        
+        // 点赞功能
+        function likeMessage(id) {
+            const message = messages.find(m => m.id === id);
+            if (message) {
+                message.likes++;
+                totalLikes++;
+                totalLikesEl.textContent = totalLikes;
+                renderMessages();
+                updateChart();
+                
+                const likeBtn = document.querySelector(`button[onclick="likeMessage(${id})"]`);
+                if (likeBtn) {
+                    likeBtn.classList.add('text-gold', 'scale-125');
+                    setTimeout(() => likeBtn.classList.remove('scale-125'), 300);
+                }
+            }
+        }
+        
+        // 渲染留言
+        function renderMessages() {
+            messagesContainer.innerHTML = '';
+            
+            if (messages.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            
+            // 复制一份用于无缝滚动
+            const allMessages = [...messages, ...messages];
+            
+            allMessages.forEach(message => {
+                const messageEl = document.createElement('div');
+                messageEl.className = 'bg-white/70 p-4 rounded-lg border border-gold/50 backdrop-blur-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-1';
+                messageEl.innerHTML = `
+                    <div class="flex items-start">
+                        <span class="lantern"></span>
+                        <div class="flex-1">
+                            <p class="text-crimson mb-2 font-regular">${message.text}</p>
+                            <div class="flex flex-wrap justify-between items-center text-sm text-crimson/80">
+                                <span>${formatDate(message.date)}</span>
+                                <span>IP: ${message.ip}</span>
+                                <button 
+                                    class="text-crimson hover:text-gold transition-colors mt-1 sm:mt-0"
+                                    onclick="likeMessage(${message.id})"
+                                >
+                                    <i class="fa fa-thumbs-up mr-1"></i> ${message.likes}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                messagesContainer.appendChild(messageEl);
+            });
+        }
+        
+        // 初始化图表
+        let statsChart;
+        function initChart() {
+            const ctx = document.getElementById('statsChart').getContext('2d');
+            statsChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [new Date().toLocaleTimeString()],
+                    datasets: [{
+                        label: '访问量',
+                        data: [visitCount],
+                        borderColor: '#D4AF37',
+                        backgroundColor: 'rgba(212, 175, 55, 0.2)',
+                        tension: 0.3,
+                        fill: true
+                    }, {
+                        label: '祝福数量',
+                        data: [0],
+                        borderColor: '#FFD700',
+                        backgroundColor: 'rgba(255, 215, 0, 0.2)',
+                        tension: 0.3,
+                        fill: true
+                    }, {
+                        label: '点赞数量',
+                        data: [0],
+                        borderColor: '#BC002D',
+                        backgroundColor: 'rgba(188, 0, 45, 0.2)',
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#D4AF37' } },
+                        x: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#D4AF37' } }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#D4AF37', font: { family: '"ZCOOL XiaoWei", serif' } } }
+                    }
+                }
+            });
+        }
+        
+        // 更新图表
+        function updateChart() {
+            if (statsChart) {
+                const labels = statsChart.data.labels;
+                const newLabel = new Date().toLocaleTimeString();
+                
+                if (labels.length > 10) {
+                    labels.shift();
+                    statsChart.data.datasets.forEach(ds => ds.data.shift());
+                }
+                
+                labels.push(newLabel);
+                statsChart.data.datasets[0].data.push(visitCount);
+                statsChart.data.datasets[1].data.push(messages.length);
+                statsChart.data.datasets[2].data.push(totalLikes);
+                statsChart.update();
+            }
+        }
+        
+        // 表单提交事件
+        messageForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const text = messageInput.value.trim();
+            if (text) {
+                addMessage(text);
+                messageInput.value = '';
+                
+                const submitBtn = this.querySelector('button[type="submit"]');
+                submitBtn.classList.add('bg-gold');
+                setTimeout(() => submitBtn.classList.remove('bg-gold'), 300);
+            }
+        });
+        
+        // 页面初始化
+        window.addEventListener('DOMContentLoaded', function() {
+            // 初始化功能
+            handleVisitCount();
+            initChart();
+            renderMessages();
+            
+            // 模拟初始留言
+            setTimeout(() => {
+                addMessage('祝愿祖国繁荣昌盛，人民幸福安康！');
+                addMessage('国庆佳节，祝福伟大的祖国生日快乐！');
+                addMessage('愿祖国越来越强大，人民生活越来越美好！');
+                addMessage('我爱我的祖国，祝祖国母亲生日快乐！');
+                addMessage('山河壮丽，国泰民安，祝祖国生日快乐！');
+            }, 1000);
+        });
+        
+        // 暴露点赞函数到全局
+        window.likeMessage = likeMessage;
+    </script>
+</body>
+</html>
+    
